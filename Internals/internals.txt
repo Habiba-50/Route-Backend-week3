@@ -1,0 +1,83 @@
+1 - What is the Node.js Event Loop?
+It is the mechanism that allows Node.js to:
+handle asynchronous operations
+run JavaScript without blocking
+manage callbacks, promises, timers, and I/O
+هو اللي بيحدد ال single-threaded هيعمل run لأي task في  الوقت لحالي .
+هو اللي بيخلّي Node.js تكون single-threaded لكن تقدر تنفذ شغل كتير في الخلفية.
+
+//------------------------------------------------------
+
+2 - What is Libuv and What Role Does It Play in Node.js?
+It's a C library , and it provides:
+- Asynchronous File System operations: Libuv handles all the asynchronous I/O operations in Node.js.
+- Thread Pool : is a group of background worker threads (default: 4 threads), used to run heavy or slow operations asynchronously without blocking the main JavaScript thread.
+- Event Loop implementation
+- Networking (TCP/UDP)
+
+// -----------------------------------------------------
+
+3 - How Does Node.js Handle Asynchronous Operations Under the Hood?
+
+const timersOperation = []    => setTimeout / setInterval
+ال event loop أول ما تقابل setTimeout هتاخدها تحطها هنا في الtimersOperation 
+const longRunningOperation = []  => fs
+ولما يقابل ال fs ده حاجه بتاخد وقت طويل جدا فحيطها هنا في الlongRunningOperation 
+const osOperation = [] 
+
+while (
+  timersOperation.length
+  ||
+  longRunningOperation.length
+  ||
+  osOperation.length
+) {
+}
+
+Event loop follow these steps:
+
+1 - check if any timers are ready to execute ( not to run )
+2 - check if any long running operations or os operation are ready 
+3 - await timers
+4 - run any immediate
+5 - next-tick (It  will run from the beginning)
+
+// ----------------------------------------------------------------
+
+4 - Difference Between Call Stack, Event Queue, Event Loop
+
+Call Stack:
+
+ده أول مكان الكود بيدخل فيه وبينفذ الكود خطوه بخطوه ولو في حاجه هتاخد وقت هتخرج تتنفذ في ال libuv وبعدين تبقى ترجع تاني 
+
+وبيكون ماشي Single-threaded
+
+ولو احنا شغالين blocking وقابلتنا حاجه هتاخد وقت هنفضل واقفين في نفس الخطوه ديه لما تخلص نبقى ندخل على اللي بعدها 
+
+Event Queue:
+
+ده طابور ال event loop  بيرجع فيه كل الfunctions  اللي خلصت
+Queue => first in first out
+بمعنى أن ال function اللي تدخل ال Queue الأول هي اللي هخرج أو واحده لل Stack
+
+Event Loop : 
+
+هو اللي بينظم حركة الكود بشكل عام بمعنى في function هتاخد وقت هتروح ال libuv ولما تخلص ينقلها لل queue ولما ال stack تفضى يبتدي ينقل من ال queue  لل stack 
+و اللي بيحدد ال single-threaded هيعمل run لأي task في  الوقت لحالي .
+هو اللي بيخلّي Node.js تكون single-threaded لكن تقدر تنفذ شغل كتير في الخلفية.
+
+// ------------------------------------------------
+
+// 5 - What is the Node.js Thread Pool and How to Set the Size?
+
+It is a group of background worker threads (default: 4 threads) provided by Libuv.
+
+It is used to run heavy or slow operations asynchronously without blocking the main JavaScript thread.
+
+بيكون موجود في ال libuv 
+
+ال node بتديله الحاجات اللي محتاجه وقت يخلصها عن طريق ال 4virtual threads اللي بيكونوا موجودين فيه اصلا وال thread بتاعها يفضل حر الحركه
+
+Set the Size:
+
+Using command : $env:UV_THREADPOOL_SIZE=1; node index.js 
