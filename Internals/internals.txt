@@ -81,3 +81,14 @@ It is used to run heavy or slow operations asynchronously without blocking the m
 Set the Size:
 
 Using command : $env:UV_THREADPOOL_SIZE=1; node index.js 
+
+// ----------------------------------------
+
+// 6 - How Does Node.js Handle Blocking and Non-Blocking Code Execution?
+
+Node.js runs JavaScript on a single thread, but it handles I/O operations using an event-driven, non-blocking architecture.
+Blocking code => stops the thread until the operation completes
+Non-blocking code => delegates the work to the thread pool and uses the event loop to handle the result asynchronously without stopping execution
+
+يعني ال Node.js بتكون ماشيه non-blocking يعني مش بتقف تستنى حد  ولما بتقابل حاجه بتاخد وقت بتنقلها لل thread pool تاخد وقتها وال event loop  يبقى يرجعها ال stack في الاخر 
+في حالة أن عندي 2functions معتمدين على بعض بنستخدم ال promise.then.catch أو async await علشان أجبر ال fuction التانيه انها متشتغلش الا لما الأولى تخلص 
