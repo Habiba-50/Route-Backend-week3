@@ -5,7 +5,6 @@ const filePath = path.resolve("./data.json");
 let port = 3000;
 let users = require("./users.json");
 
-
 function listen() {
   return server.listen(port, "localhost", 511, () => {
     console.log(`Server is running on ${port}`);
@@ -13,11 +12,21 @@ function listen() {
 }
 const server = http.createServer((req, res) => {
   console.log({ req });
-  
+
   const { url, method } = req;
-  
+
   if (method === "POST" && url === "/user") {
     let data = "";
+
+    //----------- Generate unique id for user-----------------
+    let id = 0;
+    if (users.length == 0) {
+      id = 1;
+    } else {
+      id = users[users.length - 1].id + 1;
+    }
+    //---------------------------------------------------------
+
     req.on("data", (chunk) => {
       console.log("================================");
       console.log(chunk);
@@ -27,8 +36,15 @@ const server = http.createServer((req, res) => {
 
     req.on("end", () => {
       console.log({ data });
-      const { id, name, age, email } = JSON.parse(data);
-      console.log({ id, name, age, email });
+
+      const { name, age, email } = JSON.parse(data);
+      console.log({ name, age, email });
+
+      // ✖️✖️✖️✖️
+      // const { id, name, age, email } = JSON.parse(data);
+      // console.log({ id, name, age, email });
+      // Because id will be generated on server side , so client should not send id in request body
+      // id is unique for every user
 
       const findUser = users.find((ele) => {
         return ele.email == email;
@@ -40,7 +56,7 @@ const server = http.createServer((req, res) => {
         res.write(JSON.stringify({ message: "Email already Exists" }));
         res.end();
       } else {
-        users.push({ id , name, age, email });
+        users.push({ id, name, age, email });
         res.writeHead(201, { "content-type": "application/json" });
         res.write(JSON.stringify({ message: "User added successfully" }));
         res.end();
@@ -72,7 +88,20 @@ const server = http.createServer((req, res) => {
       if (findUser) {
         findUser.name = name;
         findUser.age = age;
-        findUser.email = email;
+        // findUser.email = email;
+
+        //--------------------------------------------------
+
+        // Email should not be updated, it's unique identity of user
+
+        if (findUser.email != email) {
+          res.writeHead(200, { "content-type": "application/json" });
+          res.write(JSON.stringify({ message: "User can't update email" }));
+          res.end();
+        }
+
+        //-----------------------------------------------
+        
         res.writeHead(200, { "content-type": "application/json" });
         res.write(JSON.stringify({ message: "User updated successfully" }));
         res.end();
@@ -95,24 +124,23 @@ const server = http.createServer((req, res) => {
       console.log("================================");
     });
 
-      const findUser = users.find((ele) => {
-        return ele.id == id;
-      });
+    const findUser = users.find((ele) => {
+      return ele.id == id;
+    });
 
-      console.log({ findUser });
+    console.log({ findUser });
 
-      if (findUser) {
-        users.splice(users.indexOf(findUser), 1);
-        res.writeHead(200, { "content-type": "application/json" });
-        res.write(JSON.stringify({ message: "User deleted successfully" }));
-        res.end();
-      } else {
-        res.writeHead(404, { "content-type": "application/json" });
-        res.write(JSON.stringify({ message: "User Id not found" }));
-        res.end();
-        return;
-      }
-    
+    if (findUser) {
+      users.splice(users.indexOf(findUser), 1);
+      res.writeHead(200, { "content-type": "application/json" });
+      res.write(JSON.stringify({ message: "User deleted successfully" }));
+      res.end();
+    } else {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.write(JSON.stringify({ message: "User Id not found" }));
+      res.end();
+      return;
+    }
   } else if (method == "GET" && url === "/user") {
     res.writeHead(200, { "content-type": "application/json" });
     res.write(JSON.stringify({ users }));
@@ -139,10 +167,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(404, { "content-type": "text/plain" });
     res.end("404 Not Found");
   }
-      
- 
-
-}  )     
+});
 listen();
 
 server.on("error", (error) => {
