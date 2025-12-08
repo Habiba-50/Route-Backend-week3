@@ -101,7 +101,7 @@ const server = http.createServer((req, res) => {
         }
 
         //-----------------------------------------------
-        
+
         res.writeHead(200, { "content-type": "application/json" });
         res.write(JSON.stringify({ message: "User updated successfully" }));
         res.end();
@@ -112,6 +112,44 @@ const server = http.createServer((req, res) => {
         return;
       }
     });
+
+    // ---------------------------------------------
+
+    // Another way to handle PATCH request for '/user' endpoint:
+
+    //   else if (method === 'PATCH' && url === '/user') {
+    // let data = ''
+    // req.on('data', (chunk) => {
+    //   data += chunk
+    // })
+    // req.on('end', () => {
+    //   console.log({ data })
+    //   const { id, password } = JSON.parse(data)
+    //   console.log({ id, password })
+
+    //   const matchedAccount = users.find(user => {
+    //     if (user.id == id) {
+    //       user.password = password
+    //       return user
+    //     }
+    //   })
+
+    // console.log({ matchedAccount });
+    // if (matchedAccount) {
+    //   res.writeHead(200, { "content-type": "application/json" });
+    //   res.write(JSON.stringify({ message: "Done", matchedAccount }));
+    //   res.end();
+    // } else {
+    //   res.writeHead(404, { "content-type": "application/json" });
+    //   res.write(JSON.stringify({ message: "Invalid resource" }));
+    //   res.end();
+    // }
+    // })
+    // }
+
+    // ---------------------------------------------
+
+
   } else if (method == "DELETE" && url.startsWith("/user/")) {
     const parts = url.split("/");
     const id = parts[2];
